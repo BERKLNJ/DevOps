@@ -74,3 +74,14 @@ docker compose up -d --wait db
 # 2. Запустите все модульные и интеграционные тесты
 dotnet test
 ```
+
+## Эксплуатация и продолжение лабораторных
+
+Состояние заданий 9-13 и 15, команды сбора доказательств и оставшиеся действия описаны в [рабочем списке](docs/lab-progress.md).
+
+- Диагностика контейнера без изменения его состояния: `pwsh ./scripts/diag.ps1`.
+- Деплой и откат опубликованного образа: `pwsh ./scripts/deploy.ps1 -Tag <существующий-sha-тег>`.
+- Ручной откат после слияния workflow в `main`: **Actions -> rollback -> Run workflow**.
+- Автономные проверки скриптов: `pwsh -NoProfile -File tests/Operations.Tests.ps1`.
+
+Деплой проверяет готовность API и совпадение версии, сохраняет длительность в `artifacts/deployments/` и Job summary. Для выполнения нужны Docker и доступ к GHCR; в Actions также необходим работающий self-hosted runner с PowerShell 7.
