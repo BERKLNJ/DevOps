@@ -1,0 +1,11 @@
+{
+  "url": "http://127.0.0.1:18080/api/tasks",
+  "sampleMilliseconds": [
+    1700.38,
+    1580.03,
+    1557.3
+  ],
+  "medianMilliseconds": 1580.03,
+  "limitMilliseconds": 1000
+}
+Task-list latency 1580.03 ms exceeds 1000 ms.
