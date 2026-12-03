@@ -85,3 +85,5 @@ dotnet test
 - Автономные проверки скриптов: `pwsh -NoProfile -File tests/Operations.Tests.ps1`.
 
 Деплой проверяет готовность API и совпадение версии, сохраняет длительность в `artifacts/deployments/` и Job summary. Для выполнения нужны Docker и доступ к GHCR; в Actions также необходим работающий self-hosted runner с PowerShell 7.
+
+После инцидента добавлена smoke-проверка `GET /api/tasks`: медиана трёх запросов должна укладываться в 1000 мс. Она запускается скриптом деплоя после readiness и проверки версии. Отдельный запуск: `pwsh ./scripts/check-latency.ps1`. Если проверка не прошла, job завершается ошибкой; для восстановления используется workflow отката.
