@@ -54,7 +54,8 @@ foreach ($id in $ids) {
 $httpResults = foreach ($path in @('/', '/health/live', '/health/ready')) {
     try {
         $response = Invoke-WebRequest "$BaseUrl$path" -TimeoutSec 5
-        [pscustomobject]@{ path = $path; status = [int]$response.StatusCode; body = [string]$response.Content }
+        $body = if ($response.Content -is [byte[]]) { [Text.Encoding]::UTF8.GetString($response.Content) } else { [string]$response.Content }
+        [pscustomobject]@{ path = $path; status = [int]$response.StatusCode; body = $body }
     }
     catch {
         $status = if ($_.Exception.Response) { [int]$_.Exception.Response.StatusCode } else { $null }
