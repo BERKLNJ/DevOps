@@ -1,0 +1,10 @@
+{
+  "url": "http://localhost:8080/api/tasks",
+  "sampleMilliseconds": [
+    93.36,
+    28.45,
+    27.57
+  ],
+  "medianMilliseconds": 28.45,
+  "limitMilliseconds": 1000
+}

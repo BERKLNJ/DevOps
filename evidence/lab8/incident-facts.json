@@ -1,0 +1,20 @@
+{
+  "badTag": "sha-1224bbe",
+  "alertActiveAt": "2026-12-03T17:20:43.242515366Z",
+  "detection": "Wait for ApiSlowRequests firing; no manual service checks before T1",
+  "issue": 21,
+  "pr": 22,
+  "badSha": "1224bbeaa56d48936e7a685d35df489c93de4480",
+  "T1": "2026-12-03T22:21:17.148032+05:00",
+  "T0": "2026-12-03T17:17:55Z",
+  "baselineTag": "sha-6fabfe0",
+  "rollbackRequestedUtc": "2026-12-03T17:23:28.1222606+00:00",
+  "T2": "2026-12-03T17:24:45.3088482+00:00",
+  "restoredVersion": "sha-6fabfe0",
+  "T0Local": "2026-12-03 22:17:55 UTC+5",
+  "T1Local": "2026-12-03 22:21:17 UTC+5",
+  "T2Local": "2026-12-03 22:24:45 UTC+5",
+  "detectionSeconds": 202.15,
+  "recoverySeconds": 208.16,
+  "diagnosedUtc": "2026-12-03T17:22:05.317991+00:00"
+}
