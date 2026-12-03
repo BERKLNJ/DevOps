@@ -25,7 +25,9 @@ function docker {
     }
     elseif ($command -match ' ps -a -q api$') { 'abc123' }
     elseif ($command -match '^inspect ') { '{"State":{"ExitCode":137,"OOMKilled":true},"RestartCount":2}' }
-    elseif ($command -match '^events ') { '{"Action":"die","Actor":{"Attributes":{"exitCode":"137"}}}' }
+    elseif ($command -match '^events ') {
+        if ($global:OperationsFixture.mode -ne 'empty-events') { '{"Action":"die","Actor":{"Attributes":{"exitCode":"137"}}}' }
+    }
     else { 'fixture docker output' }
 }
 
@@ -100,6 +102,12 @@ try {
     Assert-True (!(($global:OperationsFixture.commands -join "`n") -match '\b(restart|stop|kill|up|down)\b')) 'Diagnostics must not mutate containers'
     Assert-True (Test-Path (Join-Path $diagDir 'http.json')) 'Diagnostics must capture HTTP results'
     Write-Host 'PASS: read-only diagnostics'
+    $global:OperationsFixture.mode = 'empty-events'
+    $emptyDir = Join-Path $testRoot 'diagnostics-no-events'
+    & "$repoRoot/scripts/diag.ps1" -OutputDirectory $emptyDir
+    Assert-True (Test-Path (Join-Path $emptyDir 'abc123-events.jsonl')) 'An empty event history must still create its evidence file'
+    Assert-True ([string]::IsNullOrWhiteSpace((Get-Content (Join-Path $emptyDir 'abc123-events.jsonl') -Raw))) 'No events must produce an empty history'
+    Write-Host 'PASS: empty event history'
     Write-Host "All operations checks passed. Synthetic artifacts: $testRoot"
 }
 finally {
