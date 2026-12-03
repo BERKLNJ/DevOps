@@ -26,7 +26,7 @@ function Save-DockerOutput {
     param([string]$Name, [string[]]$DockerArgs)
     $output = & docker @DockerArgs 2>&1
     $code = $LASTEXITCODE
-    $output | Set-Content -LiteralPath (Join-Path $OutputDirectory $Name) -Encoding utf8
+    Set-Content -LiteralPath (Join-Path $OutputDirectory $Name) -Value ($output -join [Environment]::NewLine) -Encoding utf8
     Write-Host "--- $Name ---"
     $output | Out-Host
     if ($code -ne 0) { Write-Warning "docker command for $Name failed (exit $code); see captured output." }
