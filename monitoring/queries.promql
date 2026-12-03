@@ -1,0 +1,11 @@
+# Lab 7, section 4.1: tasks successfully created in the last minute.
+sum(increase(http_requests_received_total{job="demo-api",controller="Tasks",action="Create",code="201"}[1m]))
+
+# Lab 7, section 4.2: API working-set memory as percent of its nonzero limit.
+100 * container_memory_working_set_bytes{job="cadvisor",name="demo-api-1"} / (container_spec_memory_limit_bytes{job="cadvisor",name="demo-api-1"} > 0)
+
+# Lab 7, section 4.3: p95 request latency by controller/action, in seconds.
+histogram_quantile(0.95, sum by (le, controller, action) (rate(http_request_duration_seconds_bucket{job="demo-api"}[1m])))
+
+# Lab 7, section 4.4: frequency of 4xx responses by controller/action.
+sum by (controller, action) (rate(http_requests_received_total{job="demo-api",code=~"4.."}[1m]))
