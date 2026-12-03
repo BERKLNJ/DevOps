@@ -1,0 +1,41 @@
+name: rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Previously published immutable tag (sha- followed by 7-40 hex characters)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  rollback:
+    if: github.ref == 'refs/heads/main'
+    runs-on: self-hosted
+    timeout-minutes: 10
+    concurrency:
+      group: demo-local-deploy
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: read
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      ROLLBACK_TAG: ${{ inputs.tag }}
+      DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Restore image and verify version
+        run: |
+          $image = "ghcr.io/$($env:GITHUB_REPOSITORY.ToLowerInvariant())"
+          ./scripts/deploy.ps1 -Image $image -Tag $env:ROLLBACK_TAG

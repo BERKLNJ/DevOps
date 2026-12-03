@@ -12,7 +12,7 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # ---------- CI: сборка и тесты на каждый PR и push ----------
@@ -38,6 +38,9 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
+      - name: Check deployment and diagnostics scripts
+        shell: pwsh
+        run: ./tests/Operations.Tests.ps1
       - run: dotnet restore
       - run: dotnet build --no-restore -c Release
       - run: dotnet test --no-build -c Release
@@ -93,6 +96,10 @@ jobs:
     needs: image
     if: github.ref == 'refs/heads/main'
     runs-on: self-hosted
+    timeout-minutes: 10
+    concurrency:
+      group: demo-local-deploy
+      cancel-in-progress: false
     permissions:
       contents: read
       packages: read
@@ -112,11 +119,5 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Pull image
-        run: docker compose pull api
-
-      - name: Deploy
-        run: docker compose up -d --no-build --wait --wait-timeout 90
-
-      - name: Smoke test
-        run: docker compose exec -T api curl -fsS http://localhost:8080/health/ready
+      - name: Deploy and verify version
+        run: ./scripts/deploy.ps1 -Image $env:API_IMAGE -Tag $env:API_TAG
