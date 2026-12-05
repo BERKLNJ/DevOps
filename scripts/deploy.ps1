@@ -23,6 +23,8 @@ $previousTag = $env:API_TAG
 $status = 'failed'
 $before = 'unavailable'
 $observed = 'unavailable'
+$versionReady = $false
+$latencyResult = $null
 
 function Invoke-DockerChecked {
     param([string[]]$DockerArgs)
@@ -46,7 +48,7 @@ try {
             Invoke-RestMethod "$BaseUrl/health/ready" -TimeoutSec 5 | Out-Null
             $observed = (Invoke-RestMethod "$BaseUrl/" -TimeoutSec 5).version
             if ($observed -eq $Tag) {
-                $status = 'success'
+                $versionReady = $true
                 break
             }
         }
@@ -54,9 +56,11 @@ try {
         if ([DateTimeOffset]::UtcNow -ge $deadline) { break }
         Start-Sleep -Seconds 2
     } while ($true)
-    if ($status -ne 'success') {
+    if (!$versionReady) {
         throw "Readiness/version check failed. Expected $Tag; observed $observed."
     }
+    $latencyResult = & (Join-Path $PSScriptRoot 'check-latency.ps1') -BaseUrl $BaseUrl
+    $status = 'success'
 }
 finally {
     $timer.Stop()
@@ -70,6 +74,7 @@ finally {
         previousVersion = $before
         expectedVersion = $Tag
         observedVersion = $observed
+        latencyMedianMs = $latencyResult.medianMilliseconds
     }
     $artifactDir = $OutputDirectory
     if (!$artifactDir) { $artifactDir = Join-Path $repoRoot 'artifacts/deployments' }
@@ -85,6 +90,7 @@ finally {
 | Image | ${Image}:$Tag |
 | Previous version | $before |
 | Observed version | $observed |
+| Task-list median latency (ms) | $($latencyResult.medianMilliseconds) |
 | Elapsed seconds | $($result.elapsedSeconds) |
 "@ | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Encoding utf8
     }
